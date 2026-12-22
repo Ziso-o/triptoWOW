@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>드롭 안내 봇 시험장</title>
+<meta name="claude:search" content="와우 던전 드롭 안내 봇을 가상의 채팅 서버에서 시험하는 화면. 지어낸 페르소나 네 명의 사용 과정을 한 단계씩 눌러 보고, QA 테스트의 수정 전후 결과와 남은 문제를 확인한다. 채팅 앱 모양의 시뮬레이터, 사용성 테스트, 테스트 보고서.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--ground:light-dark(#f7f7f6,#141414);--surface:light-dark(#fff,#1c1c1c);--raised:light-dark(#efefed,#292929);--border:light-dark(#e3e3e0,#323232);--control:light-dark(#c9c9c5,#4a4a4a);--ink:light-dark(#17191c,#ededeb);--muted:light-dark(#5d6167,#a7a9ac);--hue:light-dark(#1763a6,#6db3ee);--soft:light-dark(#eaf3fb,#16293a);--softink:light-dark(#0f4676,#b5dbfa);--bad:light-dark(#ffe9e6,#46211e);--badink:light-dark(#8a1f17,#ffb8b0);--good:light-dark(#dcf5e4,#173a25);--goodink:light-dark(#14532d,#a5e6bd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.55 "DM Sans","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}h1{font-size:24px;line-height:1.3}h2{font-size:18px;line-height:1.4}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+button,select,input{min-height:44px;border-radius:6px;border:1px solid var(--control);background:var(--surface);padding:0 14px}
+button:hover:not(:disabled){background:var(--raised)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--hue);outline-offset:2px}
+.dark{background:var(--ink);color:var(--ground);border-color:var(--ink)}.dark:hover:not(:disabled){background:var(--muted)}
+.muted{color:var(--muted)}.small{font-size:14px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.app{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100dvh}
+nav{padding:20px 12px;border-right:1px solid var(--border)}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px 22px;font-weight:700;line-height:1.3}
+.brand svg{flex:none}
+nav a{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:6px;color:inherit;text-decoration:none;margin-bottom:2px}
+nav a:hover{background:var(--raised)}nav a[aria-current]{background:var(--soft);color:var(--softink);font-weight:500}
+nav p{padding:18px 8px 6px}
+.face{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;background:light-dark(hsl(var(--h) 55% 88%),hsl(var(--h) 30% 28%));color:light-dark(hsl(var(--h) 60% 24%),hsl(var(--h) 60% 86%))}
+nav small{display:block;font-size:13px;color:var(--muted);font-weight:400}
+</style>
+<div class="app">
+<nav aria-label="보기">
+<div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 13 15 3l12 10v14H3z" fill="var(--hue)"/><path d="M11 27v-8a4 4 0 0 1 8 0v8z" fill="var(--ground)"/></svg><span>드롭 안내 봇 <br>시험장</span></div>
+<div id="people"></div>
+<a href="#qa" id="navqa"><span>QA 결과</span></a>
+</nav>
+<main>
+<style>
+main{padding:24px}
+#play{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;max-width:1240px;margin:auto}
+.head{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.head p{max-width:46em}
+.room{background:var(--surface);border:1px solid var(--border);border-radius:8px;display:flex;flex-direction:column;position:relative;height:calc(100dvh - 160px);min-height:560px;overflow:hidden}
+.room header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between}
+.log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:18px}
+.msg{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px}
+.msg>div>b{margin-right:8px}
+.bot{width:36px;height:36px;border-radius:8px;background:var(--soft);display:grid;place-items:center}
+.only{font-size:13px;color:var(--softink);background:var(--soft);border-radius:4px;padding:2px 7px}
+.card{border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-top:6px;max-width:600px;background:var(--ground);display:flex;flex-direction:column;gap:12px}
+.card::before{content:"";height:4px;width:48px;border-radius:2px;background:var(--c)}
+.card h3{font-size:18px;line-height:1.4}.card h4{font-size:16px;margin:0}.card small{font-size:14px;color:var(--muted)}.card a{color:var(--hue)}
+.sec{display:flex;gap:14px;justify-content:space-between;align-items:center}.sec>div{flex:1}.sec>button,.sec>a{flex:none}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row select,.row .pick{width:100%;text-align:left}
+.pick{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.linkbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--control);border-radius:6px;text-decoration:none;color:inherit!important}
+.sep{border:0;border-top:1px solid var(--border);margin:0;width:100%}
+.s1{background:var(--soft);color:var(--softink);border-color:var(--hue)}.s3{background:var(--good);color:var(--goodink);border-color:var(--goodink)}
+.tap{outline:3px solid var(--hue)!important;outline-offset:3px;animation:tap 1.4s ease-in-out infinite}@keyframes tap{50%{outline-offset:6px}}
+.modal{position:absolute;inset:0;background:rgb(0 0 0/.5);display:grid;place-items:center;padding:18px;z-index:2}
+.modal form{background:var(--surface);border-radius:10px;padding:20px;width:min(420px,100%);display:grid;gap:12px}.modal input{width:100%}
+.modal .row{justify-content:flex-end}
+.say{border-top:1px solid var(--border);padding:12px 18px;display:grid;gap:10px}.say form{display:flex;gap:8px}.say input{flex:1}
+.err{background:var(--bad);color:var(--badink);border-radius:6px;padding:8px 12px}
+.side{display:flex;flex-direction:column;gap:20px}
+.think{background:var(--soft);color:var(--softink);border-radius:8px;padding:18px}
+.think q{display:block;font-size:20px;line-height:1.45;font-weight:500;quotes:none}
+.think .see{margin-top:12px;color:var(--ink);font-size:15px}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.ctl button{padding:0 8px}
+.steps button{width:100%;text-align:left;border:0;background:none;padding:8px 10px;min-height:40px;display:flex;justify-content:space-between;gap:8px}
+.steps [aria-current]{background:var(--raised);font-weight:500}.steps button:hover{background:var(--raised)}
+.steps span+span{font-size:13px;color:var(--softink);flex:none}
+.seg{display:inline-flex;border:1px solid var(--control);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0}.seg [aria-pressed=true]{background:var(--ink);color:var(--ground)}
+@media(max-width:1040px){#play{grid-template-columns:minmax(0,1fr)}.side{display:contents}.think{order:-1}.head{order:-2}.room{height:auto;min-height:0}.log{max-height:70dvh}}
+@media(max-width:760px){.app{display:block}nav{border:0;border-bottom:1px solid var(--border);padding:12px 16px}.brand{padding:0 0 10px}.brand br{display:none}nav>div:not(.brand),nav{overflow-x:auto}#people{display:flex;gap:6px;overflow:visible}nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.brand{width:100%}nav a{margin:0;padding:4px 8px 4px 4px;gap:6px;white-space:nowrap}nav a small{display:none}#navqa{min-height:48px;padding:6px 12px}#people{display:contents}main{padding:16px}.log{padding:14px}.msg{grid-template-columns:minmax(0,1fr)}.msg>.bot,.msg>.face{display:none}.sec{gap:10px}}
+</style>
+<section id="play">
+<div class="head"><div><h1 id="pname"></h1><p class="muted" id="pabout"></p></div>
+<div class="seg" id="mode" hidden><button type="button" data-m="replay" aria-pressed="true">기록 보기</button><button type="button" data-m="live" aria-pressed="false">직접 써 보기</button></div></div>
+<div class="room"><header><h2>던전 드롭 안내 채널</h2><span class="muted small" id="who"></span></header>
+<div class="log" id="log" tabindex="0" aria-label="채팅 내용"></div>
+<div class="modal" id="modal" hidden></div>
+<div class="say" id="say" hidden><div class="err" id="err" role="alert" hidden></div>
+<form id="talk"><input id="line" aria-label="메시지 또는 명령어" placeholder="/던전 폐광, /아이템 반지, /캐릭터" maxlength="200" autocomplete="off"><button class="dark">보내기</button></form>
+<div class="row"><button type="button" data-do="outage">캐릭터 서버 멈추기</button><button type="button" data-do="restart">봇 재시작</button><button type="button" data-do="reset">처음으로</button></div></div>
+</div>
+<div class="side"><div class="think" id="think"></div>
+<div id="stepbox"><h2>사용 순서</h2><ol class="steps" id="steps"></ol></div>
+<p class="muted small" id="note">사람과 캐릭터, 생각은 지어낸 것이다. 채팅 화면은 봇 코드가 실제로 만든 결과를 기록했다.</p></div>
+</section>
+<style>
+#report{max-width:1080px;margin:auto;display:grid;gap:28px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.kpi div{padding:16px 20px;border-left:1px solid var(--border)}.kpi div:first-child{border:0}.kpi b{display:block;font-size:30px;line-height:1.25;font-variant-numeric:tabular-nums}
+.kpi .on b{color:var(--hue)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chips [aria-pressed=true]{background:var(--soft);color:var(--softink);border-color:var(--hue)}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+th{font-size:14px;font-weight:500;color:var(--muted);text-align:left}th,td{padding:11px 14px;border-top:1px solid var(--border);vertical-align:top}thead th{border:0}
+.pill{display:inline-block;font-size:14px;border-radius:4px;padding:1px 8px;white-space:nowrap;background:var(--raised)}.pill.ok{background:var(--good);color:var(--goodink)}.pill.no{background:var(--bad);color:var(--badink)}
+.open li{padding:14px 0;border-top:1px solid var(--border);display:grid;grid-template-columns:72px 1fr;gap:4px 12px}.open p{grid-column:2;color:var(--muted)}.experts li{grid-template-columns:44px minmax(0,1fr) auto}.experts p{grid-column:2/-1}.experts .v{color:var(--ink)}
+@media(max-width:700px){.kpi{grid-template-columns:1fr 1fr}.kpi div:nth-child(3){border-left:0}.kpi div:nth-child(n+3){border-top:1px solid var(--border)}thead{display:none}tr{display:grid;grid-template-columns:auto 1fr auto auto;gap:4px 8px;padding:12px 14px;border-top:1px solid var(--border)}td{border:0;padding:0}td.t{grid-column:1/-1;order:-1}td.a{display:none}.open li{grid-template-columns:1fr}.open p{grid-column:1}.experts li{grid-template-columns:44px minmax(0,1fr)}.experts p,.experts .n{grid-column:1/-1}}
+</style>
+<section id="report" hidden>
+<div><h1 id="qtitle"></h1><p class="muted">같은 시험을 고치기 전과 고친 뒤의 봇에 똑같이 돌렸다. 기능 시험 41개는 사용자 페르소나 4명, 나머지 19개는 전문가 3명의 관점에서 나왔다.</p></div>
+<div class="kpi" id="kpi"></div>
+<div><h2>전문가 3명의 판정</h2><ul class="open experts" id="experts"></ul></div>
+<div><h2>테스트 항목</h2><div class="chips" id="chips"></div>
+<table><thead><tr><th>번호</th><th>확인한 내용</th><th>영역</th><th>심각도</th><th>수정 전</th><th>수정 후</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div><h2>남은 문제</h2><ul class="open" id="open"></ul></div>
+<p class="muted small">사용자와 전문가는 모두 지어낸 인물이며 실제 검토를 받은 것이 아니다. 시험 결과는 실제로 돌린 값이다.</p>
+</section>
+</main></div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+let R,Q,who='miran',at={},mode='replay',live=null,timer=null,filter='fixed';
+// 봇이 쓰는 서식만 해석한다. 먼저 이스케이프하므로 사용자 입력이 태그가 되지 않는다.
+function inline(s){
+  const keep=[];s=s.replace(/\\([^\w\s])/g,(_,c)=>{keep.push(c);return '\u0001'+(keep.length-1)+'\u0002'});
+  s=esc(s).replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  return s.replace(/\u0001(\d+)\u0002/g,(_,i)=>esc(keep[i]));
+}
+const md=t=>t.split('\n').map(l=>l.startsWith('### ')?`<h4>${inline(l.slice(4))}</h4>`:l.startsWith('## ')?`<h3>${inline(l.slice(3))}</h3>`:l.startsWith('-# ')?`<small>${inline(l.slice(3))}</small><br>`:inline(l)+'<br>').join('').replace(/(<br>)+$/,'');
+function comp(n,m,tap,dead){
+  const kids=()=>(n.components||[]).map(c=>comp(c,m,tap,dead)).join(''),on=tap&&tap.msg===m&&tap.id===n.custom_id?' tap':'';
+  const data=`data-msg="${m}" data-id="${esc(n.custom_id)}"`;
+  switch(n.type){
+    case 17:return `<div class="card" style="--c:#${(n.accent_color||0).toString(16).padStart(6,'0')}">${kids()}</div>`;
+    case 10:return `<div>${md(n.content)}</div>`;
+    case 14:return '<hr class="sep">';
+    case 9:return `<div class="sec">${kids()}${comp(n.accessory,m,tap,dead)}</div>`;
+    case 1:return `<div class="row">${kids()}</div>`;
+    case 2:return n.url?`<a class="linkbtn" href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.label)}</a>`:`<button type="button" class="s${n.style}${on}" ${data} ${n.disabled?'disabled':''}>${esc(n.label)}</button>`;
+    case 3:{const cur=n.options.find(o=>o.default);
+      if(mode==='live')return `<select ${data} aria-label="${esc(n.placeholder)}">${cur?'':`<option value="" selected disabled>${esc(n.placeholder)}</option>`}${n.options.map(o=>`<option value="${esc(o.value)}" ${o.default?'selected':''}>${esc(o.label)}</option>`).join('')}</select>`;
+      return `<button type="button" class="pick${on}" ${data} aria-label="${esc(n.placeholder)}"><span>${esc(cur?cur.label:n.placeholder)}</span><span aria-hidden="true">▾</span></button>`}
+  }return ''}
+const P=()=>R.personas.find(p=>p.id===who);
+const face=(id)=>{const p=R.personas.find(x=>x.id===id);return `<span class="face" style="--h:${p?p.hue:60}" aria-hidden="true">${esc((R.people[id]||'?')[1]||'?')}</span>`};
+function draw(st,tap){
+  $('log').innerHTML=st.messages.map(m=>m.author==='bot'
+    ?`<article class="msg"><span class="bot" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 30 30"><path d="M3 13 15 3l12 10v14H3z" fill="var(--hue)"/></svg></span><div><b>드롭 안내 봇</b>${m.private?'<span class="only">나에게만 보임</span>':''}${m.tree?m.tree.map(n=>comp(n,m.id,tap)).join(''):`<p>${esc(m.text)}</p>`}</div></article>`
+    :`<article class="msg">${face(m.author)}<div><b>${esc(R.people[m.author])}</b><p>${esc(m.text)}</p></div></article>`).join('');
+  const b=st.modal,M=$('modal');M.hidden=!b;M.innerHTML='';
+  if(b){const typed=mode==='live'?'':P().steps[at[who]].typed||'';
+    M.innerHTML=`<form><h2>${esc(b.title)}</h2><label for="mt">${esc(b.label)}</label><input id="mt" maxlength="${b.max||200}" placeholder="${esc(b.placeholder)}" value="${esc(typed)}" ${mode==='live'?'':'readonly'} autocomplete="off"><div class="row"><button type="button" id="mx" ${mode==='live'?'':'hidden'}>취소</button><button class="dark${mode==='live'?'':' tap'}">제출</button></div></form>`;
+    if(mode==='live')$('mt').focus()}
+}
+function scroll(){const L=$('log'),t=L.querySelector('.tap')||(mode==='replay'&&L.lastElementChild)||L.lastElementChild;if(!t)return;
+  const a=t.closest('.msg'),top=a.offsetTop-L.offsetTop-14;
+  L.scrollTop=top;if(t.classList.contains('tap')){const y=t.getBoundingClientRect().bottom-L.getBoundingClientRect().bottom+30;if(y>0)L.scrollTop+=y}}
+function show(){
+  const p=P(),n=at[who]??=0,s=p.steps[n];
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+who));
+  $('pname').textContent=`${p.name}, ${p.age}세`;$('pabout').textContent=`${p.who}. ${p.about}`;
+  $('who').textContent=`${p.char} · ${p.job} ${p.level}레벨`;
+  $('say').hidden=mode!=='live';$('stepbox').hidden=mode==='live';
+  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+  if(mode==='live'){
+    $('think').innerHTML=`<q>${esc(p.goal)}</q><p class="see">${esc(p.name)}의 목표다. 이 사람이 되어 왼쪽 채팅을 직접 눌러 보자. 캐릭터 이름은 ‘${esc(p.char)}’.</p>`;
+    if(live){draw(live);$('err').hidden=!live.error;$('err').textContent=live.error||'';document.querySelector('[data-do=outage]').textContent=live.outage?'캐릭터 서버 되살리기':'캐릭터 서버 멈추기';scroll()}
+    return}
+  draw(s,s.next);
+  $('think').innerHTML=`<q>“${esc(s.think)}”</q>${s.see?`<p class="see">${esc(s.see)}</p>`:''}<div class="ctl"><button type="button" id="prev" ${n?'':'disabled'}>이전</button><button type="button" id="next" class="dark" ${n<p.steps.length-1?'':'disabled'}>다음 ${n+1}/${p.steps.length}</button></div>`;
+  $('steps').innerHTML=p.steps.map((x,i)=>`<li><button type="button" data-i="${i}" ${i===n?'aria-current="step"':''}><span>${esc(x.act)}</span>${x.fix?`<span>${esc(x.fix)} 반영</span>`:''}</button></li>`).join('');
+  scroll();
+}
+const go=i=>{const p=P();at[who]=Math.max(0,Math.min(p.steps.length-1,i));show()};
+async function call(body){
+  if(call.busy)return;call.busy=true;$('log').setAttribute('aria-busy','true');
+  try{const r=await fetch('api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:who,...body})});if(!r.ok)throw 0;live=await r.json()}
+  catch{live={...(live||{messages:[],modal:null}),error:'시험 서버에 연결하지 못했습니다. server.py가 켜져 있는지 확인하세요.'}}
+  call.busy=false;$('log').removeAttribute('aria-busy');show();
+}
+function qa(){
+  const c=Q.cases,b=c.filter(x=>x.before).length,a=c.filter(x=>x.after).length,f=c.filter(x=>!x.before&&x.after).length;
+  $('qtitle').textContent=`결함 ${c.length-b}건 가운데 ${f}건을 고쳤고, 시험 ${c.length}개 중 ${a}개를 통과했다`;
+  $('kpi').innerHTML=[['테스트',c.length,'사용자 41, 전문가 19'],['수정 전 통과',b,'고치기 전 봇'],['수정 후 통과',a,'지금 저장소의 봇'],['고친 결함',f,`전문가가 찾은 ${c.filter(x=>x.by!=='persona'&&!x.before&&x.after).length}건 포함`]].map((k,i)=>`<div class="${i===3?'on':''}"><span class="muted small">${k[0]}</span><b>${k[1]}</b><span class="muted small">${k[2]}</span></div>`).join('');
+  const sets={fixed:['고친 결함',x=>!x.before&&x.after],left:['아직 실패',x=>!x.after],pass:['처음부터 통과',x=>x.before],all:['전체',()=>true]};
+  $('chips').innerHTML=Object.entries(sets).map(([k,[l,t]])=>`<button type="button" data-f="${k}" aria-pressed="${k===filter}">${l} ${c.filter(t).length}</button>`).join('');
+  const pill=o=>`<span class="pill ${o?'ok':'no'}">${o?'통과':'실패'}</span>`;
+  $('rows').innerHTML=c.filter(sets[filter][1]).map(x=>`<tr><td>${x.id}</td><td class="t">${esc(x.title)}</td><td class="a muted">${esc((R.experts.find(e=>e.id===x.area)||{name:x.area}).name)}</td><td>${esc(x.sev)}</td><td>${pill(x.before)}</td><td>${pill(x.after)}</td></tr>`).join('');
+  $('experts').innerHTML=R.experts.map(e=>{const m=c.filter(x=>x.by===e.id),bad=m.filter(x=>!x.before),left=m.filter(x=>!x.after);
+    return `<li><span class="face" style="--h:${e.hue}" aria-hidden="true">${esc(e.name[1])}</span><b>${esc(e.name)}, ${e.age}세 <span class="muted small">${esc(e.job)}, ${esc(e.years)}</span></b><span class="n"><span class="pill ${left.length?'no':'ok'}">${m.length}개 중 ${m.length-left.length}개 통과</span></span><p>${esc(e.view)}</p><p class="v">${esc(e.verdict)} <span class="muted">(결함 ${bad.length}건 발견)</span></p></li>`}).join('');
+  $('open').innerHTML=Q.open.map(o=>`<li><span><span class="pill">${esc(o[0])}</span></span><b>${esc(o[1])}</b><p>${esc(o[2])}</p></li>`).join('');
+}
+function route(){
+  const h=location.hash.slice(1),isQa=h==='qa';
+  if(R.personas.some(p=>p.id===h))who=h;
+  $('play').hidden=isQa;$('report').hidden=!isQa;$('navqa').toggleAttribute('aria-current',isQa);
+  if(isQa){document.querySelectorAll('#people a').forEach(a=>a.removeAttribute('aria-current'));qa()}
+  else if(mode==='live'){live=null;call({do:'look'})}else show();
+}
+$('log').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;
+  if(mode==='live')call({do:'act',msg:+b.dataset.msg,id:b.dataset.id});else if(b.classList.contains('tap'))go(at[who]+1)});
+$('log').addEventListener('change',e=>{const s=e.target.closest('select');if(s&&mode==='live')call({do:'act',msg:+s.dataset.msg,id:s.dataset.id,values:[s.value]})});
+$('modal').addEventListener('submit',e=>{e.preventDefault();if(mode==='live'){const v=$('mt').value.trim();if(v)call({do:'submit',text:v})}else go(at[who]+1)});
+$('modal').addEventListener('click',e=>{if(e.target.id==='mx')call({do:'cancel'})});
+$('think').addEventListener('click',e=>{if(e.target.id==='next'){go(at[who]+1);$('next').focus({preventScroll:true})}if(e.target.id==='prev'){go(at[who]-1);$('prev').focus({preventScroll:true})}});
+$('steps').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)go(+b.dataset.i)});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;qa()}});
+$('mode').addEventListener('click',e=>{const m=e.target.dataset.m;if(!m)return;mode=m;m==='live'?call({do:'look'}):show()});
+$('talk').addEventListener('submit',e=>{e.preventDefault();const v=$('line').value.trim();if(v){$('line').value='';call({do:'say',text:v})}});
+$('say').addEventListener('click',e=>{const d=e.target.dataset.do;if(d)call({do:d})});
+addEventListener('hashchange',route);
+Promise.all(['replay.json','qa.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r.json()}))).then(async([r,q])=>{
+  R=r;Q=q;
+  $('people').innerHTML=R.personas.map(p=>`<a href="#${p.id}">${face(p.id)}<span>${esc(p.name)}<small>${esc(p.who)}</small></span></a>`).join('');
+  route();
+  if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))$('mode').hidden=false;
+}).catch(()=>{$('log').textContent='기록을 불러오지 못했습니다. 새로고침해 주세요.'});
+}</script></body></html>
