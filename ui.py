@@ -213,7 +213,7 @@ class DungeonView(Screen):
                 Btn("다음", self.on_next, disabled=self.page >= pages - 1),
                 Btn("파티에 공유", self.on_share, style=discord.ButtonStyle.primary),
                 Btn("던전 목록", self.on_list)))
-        box.add_item(ui.TextDisplay(f"-# 드롭 자료 {db.imported} 기준. " + (
+        box.add_item(ui.TextDisplay(f"-# 드롭 자료 {db.imported} 기준, 일부 이름과 드롭 출처 wowf.io/ko. " + (
             "비교는 클래식 능력치 기준 추정입니다." if ups else "착용 가능 여부만 거르며 추천 순위는 아닙니다.")))
         self.add_item(box)
 

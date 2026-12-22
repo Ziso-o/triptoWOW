@@ -31,17 +31,35 @@ def _load(name, default):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
 
 
+def add_drops(raw, extra):
+    """빠진 드롭을 덧붙인다. 새 우두머리는 일반 몬스터 앞에 넣고, 이미 있는 드롭은 건드리지 않는다."""
+    for iid, item in extra.get("items", {}).items():
+        raw["items"].setdefault(iid, item)
+    dungeons = {d["id"]: d["b"] for d in raw["dungeons"]}
+    for did, name, iid in extra.get("drops", []):
+        table = dungeons[did]
+        boss = next((b for b in table if b["n"] == name), None)
+        if boss is None:
+            boss = {"n": name, "l": []}
+            table.insert(next((k for k, b in enumerate(table) if b["n"] == "Trash"), len(table)), boss)
+        if all(row[0] != iid for row in boss["l"]):
+            boss["l"].append([iid, None, 0])
+
+
 class LootDB:
     def __init__(self):
         raw = _load("loot.json", None)
         self.imported = raw["imported"]
+        # wowf.io에서 확인한 이름과 드롭. 다른 자료에 없는 것만 채운다
+        extra = _load("wowf_io.json", {})
+        add_drops(raw, extra)
         self.items = {int(k): v for k, v in raw["items"].items()}
         self.dungeons = {d["id"]: d for d in raw["dungeons"]}
         self.gear = {int(k): {(c, s): lv for c, s, lv in v} for k, v in raw["classes"].items()}
         ko, synced = _load("names_ko.json", {}), _load("synced_names_ko.json", {})
-        self.boss_ko = {**synced.get("bosses", {}), **ko.get("bosses", {})}
+        self.boss_ko = {**extra.get("bosses", {}), **synced.get("bosses", {}), **ko.get("bosses", {})}
         # 손으로 고친 이름(names_ko.json)이 API에서 받은 이름보다 우선한다
-        self.item_ko = {int(k): v for k, v in {**synced.get("items", {}), **ko.get("items", {})}.items()}
+        self.item_ko = {int(k): v for k, v in {**extra.get("item_names", {}), **synced.get("items", {}), **ko.get("items", {})}.items()}
         self.icons = {int(k): v for k, v in _load("icons.json", {}).items()}
         self.stats = {int(k): v for k, v in _load("stats.json", {}).items()}
         self.sources = {}

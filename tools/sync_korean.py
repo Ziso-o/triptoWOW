@@ -102,7 +102,9 @@ async def main():
     tmp.write_text(json.dumps({"items": items, "bosses": found}, ensure_ascii=False, indent=0), encoding="utf-8")
     tmp.replace(OUT)
     manual = json.loads((DATA / "names_ko.json").read_text(encoding="utf-8"))
-    have_i, have_b = set(items) | set(manual["items"]), set(found) | set(manual["bosses"])
+    extra = json.loads((DATA / "wowf_io.json").read_text(encoding="utf-8"))
+    have_i = set(items) | set(manual["items"]) | set(extra["item_names"])
+    have_b = set(found) | set(manual["bosses"]) | set(extra["bosses"])
     print(f"wago.tools: {'사용' if wago else '접속 불가, QuestieDB만 사용'}")
     print(f"아이템 {len(have_i & set(map(str, wanted)))}/{len(wanted)}, 보스 {len(have_b & set(bosses))}/{len(bosses)}")
     if "--missing" in sys.argv:
