@@ -1,0 +1,393 @@
+{
+ "source": "https://wowf.io/ko/dungeons",
+ "checked": "2026-12-22",
+ "bosses": {
+  "Zul'Alai": "줄알라이",
+  "Var'Taka": "바르타카",
+  "Captain Dreadrise": "대장 드레드라이즈",
+  "Deathless Marrow": "죽지 않는 수호자",
+  "Primeval Elemental": "태고의 정령",
+  "Min'loth the Serpent": "독사 민로스",
+  "Gill": "길",
+  "Umbra": "움브라",
+  "\"Pyromancer\" Braxton": "\"화염술사\" 브랙스턴",
+  "Slavecrusher Grox": "노예파괴자 그록스",
+  "Twilight Commander Zarmok": "황혼의 사령관 자르모크",
+  "War Handler Ashka": "조련사 아쉬카",
+  "Nar'gurk": "나르구르크",
+  "Overlord Mugg": "감독관 머그",
+  "Bossman Toof": "두목 투프",
+  "Kroog": "크루그",
+  "Overseer Wrex": "감독관 렉스",
+  "Tidemistress Ca'zass": "해일여제 카자스",
+  "Katerina the Cleaner": "청소부 카테리나",
+  "The Questioner": "심문관",
+  "Zarla Ober": "자를라와 불길포효",
+  "Withermaw": "마른아귀",
+  "Impaan the Imprisoner": "간수 임판",
+  "Elder Shaman Bloodmane": "장로 주술사 핏빛갈기",
+  "Bonesnout the Unbroken": "꺾이지 않는 해골주둥이",
+  "Varrox Bleakhoof": "바록스 블릭후프",
+  "Blackmaw Behemoth": "검은아귀 거수",
+  "Unbound Spirit": "속박 풀린 영혼",
+  "Moontouched Wanderer": "달빛에 물든 방랑자",
+  "Gortek the Apprentice": "수습생 고르텍",
+  "Tunnelweb Matriarch": "땅굴그물 어미",
+  "Mopes": "모페스",
+  "Titanosaur": "티타노사우루스",
+  "Izha'Rel and Tor'Rel": "갈퀴발톱 라바사우루스",
+  "Thunderhoof": "천둥발굽",
+  "Venomridge": "맹독마루",
+  "Direhorn Matriarch": "암컷 공포뿔",
+  "Cinder": "잉걸불",
+  "Snowtalon": "눈갈퀴",
+  "Bolt": "쏜살",
+  "Vitrix": "비트릭스",
+  "Nanaya": "나나야",
+  "Chillhowl": "한기포효",
+  "Khalith the Dreadspinner": "공포직공 칼리스",
+  "Elder Tangleclaw": "장로 얽힌발톱",
+  "Well of Sorrow": "슬픔의 샘",
+  "Amethrax": "아메스랙스",
+  "Bandalar": "반달라",
+  "Old Gloomlurker": "늙은 암울잠복자",
+  "Gharalis the Abyssal": "심연의 가랄리스",
+  "Kathris the Haunted": "귀신 들린 카스리스",
+  "Anara Chillwind": "아나라 칠윈드",
+  "Tracker Stillwind": "추적자 스틸윈드",
+  "Arcanic Enigma": "신비한 수수께끼",
+  "The Seven": "일곱 현자",
+  "The Lost Dwarves": "길 잃은 드워프"
+ },
+ "item_names": {
+  "286662": "심연살이의 손장갑",
+  "286658": "움브랄 미늘 허리띠",
+  "286650": "화염술사의 지휘봉",
+  "286651": "방화범의 인장",
+  "279863": "검은 뿔 목걸이",
+  "279857": "크루그의 효자손",
+  "271721": "크롤도크 오우거 열쇠",
+  "276746": "데피아즈단 집행자의 다리보호대",
+  "273883": "카자스의 머리카락",
+  "249692": "바록스 블릭후프의 머리카락",
+  "280080": "쌍둥이 달의 클레이모어",
+  "280079": "달의 광채 로브",
+  "280077": "계시의 주먹",
+  "280078": "수습생의 보호 발보호대",
+  "280085": "땅굴그물 집게발",
+  "280086": "여덟손가락 건틀릿",
+  "280082": "슬픔의 지팡이",
+  "280081": "풀죽은 덧신",
+  "280083": "진실의 눈 소총",
+  "280084": "펄볼그 갈비뼈 보호대"
+ },
+ "items": {
+  "286662": {
+   "n": "Deep-Dweller's Grips",
+   "r": 35,
+   "q": 3,
+   "l": 40,
+   "c": 4,
+   "s": 1,
+   "i": 10,
+   "m": null
+  },
+  "286658": {
+   "n": "Umbral Scaled Belt",
+   "r": 35,
+   "q": 3,
+   "l": 40,
+   "c": 4,
+   "s": 3,
+   "i": 6,
+   "m": null
+  },
+  "286650": {
+   "n": "Pyromancer's Baton",
+   "r": 35,
+   "q": 3,
+   "l": 40,
+   "c": 2,
+   "s": 4,
+   "i": 13,
+   "m": null
+  },
+  "286651": {
+   "n": "Flamestarter's Signet",
+   "r": 35,
+   "q": 3,
+   "l": 40,
+   "c": 4,
+   "s": 0,
+   "i": 11,
+   "m": null
+  },
+  "279863": {
+   "n": "Black Horn Necklace",
+   "r": 38,
+   "q": 3,
+   "l": 43,
+   "c": 4,
+   "s": 0,
+   "i": 2,
+   "m": null
+  },
+  "279857": {
+   "n": "Kroog's Backscratcher",
+   "r": 38,
+   "q": 3,
+   "l": 43,
+   "c": 2,
+   "s": 15,
+   "i": 13,
+   "m": null
+  },
+  "271721": {
+   "n": "Krol'dok Ogre Key",
+   "r": 0,
+   "q": 1,
+   "l": 0,
+   "c": 13,
+   "s": 0,
+   "i": 0,
+   "m": null
+  },
+  "276746": {
+   "n": "Defias Enforcer's Legguards",
+   "r": 50,
+   "q": 3,
+   "l": 55,
+   "c": 4,
+   "s": 2,
+   "i": 7,
+   "m": null
+  },
+  "273883": {
+   "n": "Ca'zass's Head",
+   "r": 0,
+   "q": 1,
+   "l": 0,
+   "c": 12,
+   "s": 0,
+   "i": 0,
+   "m": null
+  },
+  "249692": {
+   "n": "Head of Varrox Bleakhoof",
+   "r": 0,
+   "q": 1,
+   "l": 0,
+   "c": 12,
+   "s": 0,
+   "i": 0,
+   "m": null
+  },
+  "280080": {
+   "n": "Claymore of Two Moons",
+   "r": 52,
+   "q": 3,
+   "l": 57,
+   "c": 2,
+   "s": 8,
+   "i": 17,
+   "m": null
+  },
+  "280079": {
+   "n": "Lunarlight Robe",
+   "r": 52,
+   "q": 3,
+   "l": 57,
+   "c": 4,
+   "s": 2,
+   "i": 5,
+   "m": null
+  },
+  "280077": {
+   "n": "Fist of Revelation",
+   "r": 52,
+   "q": 3,
+   "l": 57,
+   "c": 2,
+   "s": 13,
+   "i": 13,
+   "m": null
+  },
+  "280078": {
+   "n": "Apprentice's Protective Treads",
+   "r": 52,
+   "q": 3,
+   "l": 57,
+   "c": 4,
+   "s": 2,
+   "i": 8,
+   "m": null
+  },
+  "280085": {
+   "n": "Tunnelweb Pincer",
+   "r": 52,
+   "q": 3,
+   "l": 57,
+   "c": 2,
+   "s": 15,
+   "i": 13,
+   "m": null
+  },
+  "280086": {
+   "n": "Octofinger Gauntlets",
+   "r": 52,
+   "q": 3,
+   "l": 57,
+   "c": 4,
+   "s": 4,
+   "i": 10,
+   "m": null
+  },
+  "280082": {
+   "n": "Staff of Sorrow",
+   "r": 52,
+   "q": 3,
+   "l": 57,
+   "c": 2,
+   "s": 10,
+   "i": 17,
+   "m": null
+  },
+  "280081": {
+   "n": "Sad-Sack Sandals",
+   "r": 52,
+   "q": 3,
+   "l": 57,
+   "c": 4,
+   "s": 1,
+   "i": 8,
+   "m": null
+  },
+  "280083": {
+   "n": "Truesight Rifle",
+   "r": 52,
+   "q": 3,
+   "l": 57,
+   "c": 2,
+   "s": 3,
+   "i": 26,
+   "m": null
+  },
+  "280084": {
+   "n": "Furbolg Rib Protector",
+   "r": 52,
+   "q": 3,
+   "l": 57,
+   "c": 4,
+   "s": 3,
+   "i": 5,
+   "m": null
+  }
+ },
+ "drops": [
+  [
+   "3001",
+   "Snowtalon",
+   280027
+  ],
+  [
+   "2970",
+   "Umbra",
+   286662
+  ],
+  [
+   "2970",
+   "Umbra",
+   286658
+  ],
+  [
+   "2970",
+   "\"Pyromancer\" Braxton",
+   286650
+  ],
+  [
+   "2970",
+   "\"Pyromancer\" Braxton",
+   286651
+  ],
+  [
+   "3039",
+   "Kroog",
+   279863
+  ],
+  [
+   "3039",
+   "Kroog",
+   279857
+  ],
+  [
+   "3039",
+   "Overlord Mugg",
+   271721
+  ],
+  [
+   "2994",
+   "Zarla Ober",
+   276746
+  ],
+  [
+   "2994",
+   "Tidemistress Ca'zass",
+   273883
+  ],
+  [
+   "2974",
+   "Varrox Bleakhoof",
+   249692
+  ],
+  [
+   "2974",
+   "Moontouched Wanderer",
+   280080
+  ],
+  [
+   "2974",
+   "Moontouched Wanderer",
+   280079
+  ],
+  [
+   "2974",
+   "Gortek the Apprentice",
+   280077
+  ],
+  [
+   "2974",
+   "Gortek the Apprentice",
+   280078
+  ],
+  [
+   "2974",
+   "Tunnelweb Matriarch",
+   280085
+  ],
+  [
+   "2974",
+   "Tunnelweb Matriarch",
+   280086
+  ],
+  [
+   "2974",
+   "Mopes",
+   280082
+  ],
+  [
+   "2974",
+   "Mopes",
+   280081
+  ],
+  [
+   "2974",
+   "Sabella No-Eyes",
+   280083
+  ],
+  [
+   "2974",
+   "Sabella No-Eyes",
+   280084
+  ]
+ ]
+}
