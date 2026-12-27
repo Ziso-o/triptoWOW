@@ -17,13 +17,15 @@ cd triptoWOW
 
 Windows는 `start.bat`을 더블 클릭합니다. Mac과 Linux는 `./start.sh`를 실행합니다.
 
-처음 한 번만 세 가지 값을 물어봅니다. 맞는지 바로 확인한 뒤 `.env`에 저장합니다.
+처음 한 번만 값을 물어봅니다. 맞는지 바로 확인한 뒤 `.env`에 저장합니다. **꼭 필요한 것은 Discord 봇 토큰 하나**입니다.
 
-| 값 | 찾는 곳 |
-|---|---|
-| Discord 봇 토큰 | [Discord 개발자 포털](https://discord.com/developers/applications) > New Application > Bot > Reset Token |
-| Blizzard Client ID | [Battle.net 개발자 포털](https://develop.battle.net) > API Access > Create Client |
-| Blizzard Client Secret | 같은 화면 |
+| 값 | 필요 여부 | 찾는 곳 |
+|---|---|---|
+| Discord 봇 토큰 | 필수 | [Discord 개발자 포털](https://discord.com/developers/applications) > New Application > Bot > Reset Token |
+| Blizzard Client ID | 선택 | [Battle.net 개발자 포털](https://develop.battle.net) > API Access > Create Client |
+| Blizzard Client Secret | 선택 | 같은 화면 |
+
+Blizzard 키를 물어볼 때 Enter만 누르면 건너뜁니다. 키가 없어도 던전, 레벨, 아이템 찾기는 모두 됩니다. 빠지는 것은 캐릭터 조회와 장비를 보고 하는 추천뿐이고, 그 버튼을 누른 사람에게는 아직 켜지지 않았다는 안내가 나옵니다.
 
 나머지는 자동입니다. 필요한 패키지를 설치하고, 한국어 이름을 받고, 서버 초대 주소를 보여 주고, 봇을 켭니다.
 
@@ -32,9 +34,13 @@ Windows는 `start.bat`을 더블 클릭합니다. Mac과 Linux는 `./start.sh`�
 
 값을 바꾸려면 `python run.py --setup`, 설정만 확인하려면 `python run.py --check`를 실행합니다. 봇은 이 창이 켜져 있는 동안 동작합니다.
 
+### Blizzard 키를 나중에 넣기
+
+`python run.py --setup`을 실행합니다. Discord 토큰은 Enter만 누르면 그대로 두고, Blizzard Client ID와 Secret만 붙여 넣으면 됩니다. 봇을 다시 켜면 캐릭터 기능이 켜집니다.
+
 ### 계속 켜 두기 (Docker)
 
-`.env.example`을 `.env`로 복사해 값을 채운 뒤 실행합니다.
+`.env.example`을 `.env`로 복사해 값을 채운 뒤 실행합니다. Blizzard 키 두 줄은 비워 둬도 됩니다.
 
 ```
 docker compose up -d --build
@@ -75,6 +81,7 @@ python simulator/qa_cases.py      # 기능 시험 41개
 python tests/expert_cases.py      # 전문가 관점 시험 19개
 python tests/wire_test.py         # 가짜 Discord 서버에 실제로 접속
 python tests/setup_test.py        # 설정 과정
+python tests/token_only_test.py   # Blizzard 키 없이 토큰만으로 설치와 실행
 ```
 
 시뮬레이터는 로그인이 없으니 외부에 공개하지 마세요.

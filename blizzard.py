@@ -12,6 +12,10 @@ import aiohttp
 
 log = logging.getLogger("lootbot")
 REGION = "kr"
+# Blizzard 키 없이 실행할 때 캐릭터 기능을 누른 사람에게 보이는 안내. 서식 기호 없이 쓴다
+NO_KEYS = ("캐릭터 조회는 아직 켜지지 않았어요.\n"
+           "던전, 레벨, 아이템 찾기는 그대로 쓸 수 있습니다.\n"
+           "봇 관리자가 python run.py --setup 으로 Blizzard 키를 넣으면 켜집니다.")
 CACHE_SECONDS = 600
 REFRESH_SECONDS = 30  # 새로고침을 연달아 눌러도 이 간격 안에서는 다시 조회하지 않는다
 
@@ -105,6 +109,11 @@ class Armory:
         self.misses = {}  # 못 찾은 이름 -> 시각. 같은 오타로 API를 거듭 부르지 않는다
         self.gate = asyncio.Semaphore(8)
 
+    @staticmethod
+    def ready():
+        """Blizzard 키가 있어 캐릭터를 조회할 수 있는지. 키는 선택이라 없을 수 있다."""
+        return bool(os.getenv("BLIZZARD_CLIENT_ID") and os.getenv("BLIZZARD_CLIENT_SECRET"))
+
     async def close(self):
         if self.http:
             await self.http.close()
@@ -112,7 +121,7 @@ class Armory:
     async def _login(self):
         cid, secret = os.getenv("BLIZZARD_CLIENT_ID"), os.getenv("BLIZZARD_CLIENT_SECRET")
         if not cid or not secret:
-            raise CharacterError("캐릭터 조회 설정이 아직 끝나지 않았습니다.\n봇 관리자에게 알려 주세요.")
+            raise CharacterError(NO_KEYS)
         if self.http is None:
             self.http = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=12))
         async with self.http.post("https://oauth.battle.net/token", data={"grant_type": "client_credentials"},

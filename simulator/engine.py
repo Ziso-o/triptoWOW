@@ -85,6 +85,9 @@ class FakeArmory(blizzard.Armory):
         self.calls = 0
         self.late = []          # 응답(ack) 전에 API를 부른 경우
 
+    def ready(self):
+        return True  # 가짜 로그인을 쓰므로 Blizzard 키가 설정된 봇으로 본다
+
     async def _login(self):
         self.token, self.token_until = "new", time.time() + 3600
         if self.fail == "expired":

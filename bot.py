@@ -8,8 +8,8 @@ import discord
 from discord import app_commands
 from dotenv import load_dotenv
 
-from ui import (CharacterModal, DungeonView, ItemView, ListView, PanelView, armory, db, get_profile, my_character,
-                report_error, search_for, show_character)
+from ui import (DungeonView, ItemView, ListView, PanelView, armory, db, get_profile, my_character, open_character,
+                report_error, search_for)
 
 load_dotenv()
 log = logging.getLogger("lootbot")
@@ -53,6 +53,8 @@ class LootBot(discord.Client):
         log.info("준비 완료: %s, 서버 %d곳", self.user, len(self.guilds))
         if not self.guilds:
             log.warning("아직 초대된 서버가 없습니다. run.py가 보여 준 초대 주소를 여세요.")
+        if not armory.ready():
+            log.info("Blizzard 키가 없어 캐릭터 조회는 꺼져 있습니다. 넣으려면 python run.py --setup")
 
     async def on_guild_join(self, guild):
         await self.register(guild)
@@ -79,11 +81,7 @@ bot = LootBot()
 @app_commands.describe(이름="이름과 성 (예: 묵직 망치). 비워 두면 내 캐릭터")
 @app_commands.guild_only()
 async def character(interaction: discord.Interaction, 이름: app_commands.Range[str, 1, 40] | None = None):
-    name = 이름 or get_profile(interaction.user.id).get("char")
-    if name:
-        await show_character(interaction, name)
-    else:
-        await interaction.response.send_modal(CharacterModal())
+    await open_character(interaction, 이름 or get_profile(interaction.user.id).get("char"))
 
 
 @bot.tree.command(name="던전", description="던전별 드롭 아이템을 봅니다")
