@@ -9,7 +9,7 @@ import discord
 from discord import ui
 
 from advisor import ROLES, SLOT_KO, Advisor, hostile, role_from_talents, role_of
-from blizzard import Armory, CharacterError
+from blizzard import NO_KEYS, Armory, CharacterError
 from loot import CLASSES, QUALITY, LootDB
 
 db = LootDB()
@@ -76,6 +76,8 @@ async def my_character(uid):
     name = get_profile(uid).get("char")
     if not name:
         return None, None
+    if not armory.ready():
+        return None, "캐릭터 조회가 꺼져 있어 장비 비교 없이 보여 드립니다."
     try:
         return await armory.get(name), None
     except CharacterError:
@@ -421,6 +423,16 @@ def register(uid, char, role=None):
                  role=role_of(char.cls, keep or role_from_talents(char.cls, char.talents)))
 
 
+async def open_character(interaction, name=None):
+    """패널 버튼과 /캐릭터의 입구. Blizzard 키가 없으면 입력창 대신 쉬운 안내를 보여 준다."""
+    if not armory.ready():
+        await interaction.response.send_message(view=note_view(NO_KEYS), ephemeral=True)
+    elif name:
+        await show_character(interaction, name)
+    else:
+        await interaction.response.send_modal(CharacterModal())
+
+
 async def show_character(interaction, name, *, save=False):
     """이름으로 조회해 본인에게만 보이는 창으로 연다."""
     await interaction.response.defer(ephemeral=True, thinking=True)
@@ -497,11 +509,7 @@ class PanelView(Screen):
         self.add_item(box)
 
     async def on_character(self, interaction):
-        name = get_profile(interaction.user.id).get("char")
-        if name:
-            await show_character(interaction, name)
-        else:
-            await interaction.response.send_modal(CharacterModal())
+        await open_character(interaction, get_profile(interaction.user.id).get("char"))
 
     async def on_level(self, interaction):
         await interaction.response.send_modal(LevelModal())

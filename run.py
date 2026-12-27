@@ -1,7 +1,8 @@
 """한 번에 설치하고 실행한다: python run.py
 
-처음에는 Discord 토큰과 Blizzard 키를 물어보고, 맞는지 확인한 뒤 .env에 저장한다.
-    python run.py --setup   값을 다시 입력
+처음에는 Discord 토큰을 묻고, 맞는지 확인한 뒤 .env에 저장한다.
+Blizzard 키는 캐릭터 기능에만 쓰므로 Enter로 건너뛸 수 있다. 없으면 던전과 아이템 조회만 켜진다.
+    python run.py --setup   값을 다시 입력 (Enter는 지금 값 유지, Blizzard 키를 나중에 넣을 때도 이것)
     python run.py --check   설정만 확인하고 끝내기
 """
 import base64
@@ -21,6 +22,8 @@ ENV = ROOT / ".env"
 VENV = ROOT / ".venv"
 DISCORD = "https://discord.com/api/v10"
 BLIZZARD = "https://oauth.battle.net/token"
+REQUIRED = ("DISCORD_TOKEN",)
+OPTIONAL = ("BLIZZARD_CLIENT_ID", "BLIZZARD_CLIENT_SECRET")  # 캐릭터 조회와 장비 기반 추천에만 쓴다
 FIELDS = {
     "DISCORD_TOKEN": "Discord 봇 토큰",
     "BLIZZARD_CLIENT_ID": "Blizzard Client ID",
@@ -76,39 +79,69 @@ def write_env(values):
     tmp.replace(ENV)
 
 
-def ask(key):
+def ask(key, keep=None, optional=False):
+    """keep이 있으면 Enter는 그 값을 쓴다. optional이면 Enter는 빈 값(건너뛰기)."""
     print(f"\n{FIELDS[key]}\n  찾는 곳: {WHERE[key]}")
+    if keep:
+        print("  이미 저장된 값이 있습니다. 그대로 쓰려면 Enter만 누르세요.")
+    elif optional:
+        print("  없으면 Enter만 누르세요. 캐릭터 기능만 빠지고 봇은 켜집니다.")
     while True:
         value = getpass.getpass("  붙여 넣고 Enter (화면에는 보이지 않습니다): ").strip().strip("\"'")
+        if not value and (keep or optional):
+            return keep or ""
         if value and not any(c.isspace() for c in value):
             return value
         print("  비어 있거나 공백이 섞여 있습니다. 다시 붙여 넣으세요.")
 
 
+def has_blizzard(env):
+    return all(env.get(k) for k in OPTIONAL)
+
+
+NO_BLIZZARD = ("Blizzard 키 없이 시작합니다. 던전, 레벨, 아이템 찾기는 그대로 되고 캐릭터 조회만 꺼집니다.\n"
+               "  나중에 넣으려면 python run.py --setup 을 실행하세요. Discord 토큰은 Enter로 그대로 둘 수 있습니다.")
+
+
 def configure(force=False):
-    """빠진 값만 물어본다. 확인된 값과 초대 주소를 돌려준다."""
-    env = {} if force else read_env()
+    """빠진 값만 물어본다. 확인된 값과 초대 주소를 돌려준다.
+
+    Blizzard 키는 선택이다. .env에 두 줄이 모두 비어 있으면 건너뛴 것으로 보고 다시 묻지 않는다.
+    --setup(force)은 모두 다시 묻되, Enter를 누르면 지금 값을 그대로 둔다.
+    """
+    saved = read_env()
+    env = {} if force else dict(saved)
+    keep = saved if force else {}
     app_id, changed = None, force
     while True:
         if not env.get("DISCORD_TOKEN"):
-            env["DISCORD_TOKEN"], changed = ask("DISCORD_TOKEN"), True
+            env["DISCORD_TOKEN"], changed = ask("DISCORD_TOKEN", keep.pop("DISCORD_TOKEN", None)), True
         ok, app_id = check_discord(env["DISCORD_TOKEN"])
         if ok is not False:
             print("Discord 토큰: " + ("정상" if ok else "지금은 확인할 수 없어 그대로 사용합니다"))
             break
         print("Discord 토큰: 올바르지 않습니다. 다시 입력하세요.")
         env.pop("DISCORD_TOKEN")
-    while True:
-        for key in ("BLIZZARD_CLIENT_ID", "BLIZZARD_CLIENT_SECRET"):
+    # 두 줄이 모두 비어 있게 저장돼 있으면 예전에 건너뛴 것이다. --setup이 아니면 다시 묻지 않는다
+    skipped = not force and all(k in env and not env[k] for k in OPTIONAL)
+    while not skipped:
+        for key in OPTIONAL:
             if not env.get(key):
-                env[key], changed = ask(key), True
+                env[key], changed = ask(key, keep.pop(key, None), optional=True), True
+                if not env[key]:
+                    break  # ID를 건너뛰면 Secret은 묻지 않는다
+        if not has_blizzard(env):
+            env.update(dict.fromkeys(OPTIONAL, ""))
+            break
         ok = check_blizzard(env["BLIZZARD_CLIENT_ID"], env["BLIZZARD_CLIENT_SECRET"])
         if ok is not False:
             print("Blizzard 키: " + ("정상" if ok else "지금은 확인할 수 없어 그대로 사용합니다"))
             break
-        print("Blizzard 키: ID나 Secret이 올바르지 않습니다. 다시 입력하세요.")
+        print("Blizzard 키: ID나 Secret이 올바르지 않습니다. 다시 입력하거나 Enter로 건너뛰세요.")
         env.pop("BLIZZARD_CLIENT_ID")
         env.pop("BLIZZARD_CLIENT_SECRET")
+    if not has_blizzard(env):
+        print(NO_BLIZZARD)
     if changed:
         write_env(env)
         print(".env에 저장했습니다. 이 파일은 남에게 보내지 마세요.")
@@ -161,8 +194,9 @@ def main():
     if not in_venv() and not os.getenv("NO_VENV"):
         return bootstrap()
     env = {**read_env(), **{k: os.environ[k] for k in FIELDS if os.getenv(k)}}
-    if all(env.get(k) for k in FIELDS) and not sys.stdin.isatty() and "--check" not in sys.argv:
-        pass  # 서버나 컨테이너: 값이 모두 있으면 묻지 않는다
+    if all(env.get(k) for k in REQUIRED) and not sys.stdin.isatty() and "--check" not in sys.argv:
+        if not has_blizzard(env):  # 서버나 컨테이너: 토큰만 있으면 묻지 않는다
+            print(NO_BLIZZARD)
     else:
         try:
             env = configure(force="--setup" in sys.argv)
@@ -172,7 +206,7 @@ def main():
     if "--check" in sys.argv:
         return 0
     refresh_names()
-    os.environ.update({k: env[k] for k in FIELDS})
+    os.environ.update({k: env[k] for k in FIELDS if env.get(k)})
     print("\n봇을 시작합니다. 끄려면 Ctrl+C를 누르세요.\n'준비 완료'가 나오면 Discord 채널에서 /패널설치 를 입력하세요.\n")
     sys.path.insert(0, str(ROOT))
     import bot

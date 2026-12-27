@@ -19,5 +19,6 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python tests/screen_test.py
       - run: python tests/setup_test.py
+      - run: python tests/token_only_test.py
       - run: python tests/wire_test.py
       - run: python simulator/qa_cases.py --strict
